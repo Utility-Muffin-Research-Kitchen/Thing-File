@@ -1,5 +1,7 @@
 #include "fileutils.h"
 
+#include "config.h"
+
 #include <array>
 #include <cerrno>
 #include <cstdlib>
@@ -475,11 +477,15 @@ const unsigned long int File_utils::getFileSize(const std::string &p_file)
 void File_utils::diskInfo(void)
 {
     std::string l_line("");
+    // The configured filesystem (file_system), which the pak's launch.sh sets
+    // per device; FILE_SYSTEM is only its default.
+    const std::string &l_fs = config().file_system;
     SDL_utils::pleaseWait();
     // Execute command df -h
     {
         char l_buffer[256];
-        FILE *l_pipe = popen("df -h " FILE_SYSTEM, "r");
+        const std::string l_cmd = "df -h '" + l_fs + "'";
+        FILE *l_pipe = popen(l_cmd.c_str(), "r");
         if (l_pipe == NULL)
         {
             ErrorDialog(T("Error getting disk info"), std::strerror(errno));
@@ -487,7 +493,7 @@ void File_utils::diskInfo(void)
         }
         while (
             l_line.empty() && fgets(l_buffer, sizeof(l_buffer), l_pipe) != NULL)
-            if (strstr(l_buffer, FILE_SYSTEM) != NULL) l_line = l_buffer;
+            if (strstr(l_buffer, l_fs.c_str()) != NULL) l_line = l_buffer;
         pclose(l_pipe);
     }
     if (!l_line.empty())
@@ -509,7 +515,7 @@ void File_utils::diskInfo(void)
     }
     else
         ErrorDialog(
-            T("Error getting disk info"), i18n::fmt(T("%s not found"), FILE_SYSTEM));
+            T("Error getting disk info"), i18n::fmt(T("%s not found"), l_fs.c_str()));
 }
 
 void File_utils::diskUsed(const std::vector<std::string> &p_files)
