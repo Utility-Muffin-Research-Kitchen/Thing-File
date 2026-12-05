@@ -86,6 +86,18 @@ if [ "${PLATFORM:-}" = "mlp1" ]; then
         DEFAULT_RIGHT=/media
     fi
     DEFAULT_FS=/dev/mmcblk1p1
+    # xylem, Leaf's own OS, mounts the second card outside /media (/roms), and
+    # its games partition isn't the card's first partition: the right pane
+    # opens on the second card and Disk info reads the partition that holds
+    # SDCARD_PATH. Stock's second card is under /media, so stock keeps both.
+    case "${UMRK_SECONDARY_SDCARD_PATH:-}" in
+        ""|/media|/media/*) ;;
+        *)
+            [ ! -d "$UMRK_SECONDARY_SDCARD_PATH" ] || DEFAULT_RIGHT=$UMRK_SECONDARY_SDCARD_PATH
+            CARD_DEVICE=$(awk -v m="$SDCARD_PATH" '$2 == m { print $1; exit }' "${THING_FILE_MOUNTS:-/proc/mounts}" 2>/dev/null || true)
+            [ -z "$CARD_DEVICE" ] || DEFAULT_FS=$CARD_DEVICE
+            ;;
+    esac
 fi
 
 LEFT=${UMRK_THING_FILE_LEFT:-$DEFAULT_LEFT}
