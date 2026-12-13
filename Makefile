@@ -38,11 +38,13 @@ CWARN := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
 CXXFLAGS_PLATFORM ?=
 LDFLAGS_PLATFORM ?=
 
-ifeq ($(PLATFORM),mlp1)
+ifneq ($(filter mlp1 rgdsplus,$(PLATFORM)),)
 MLP1_FLAGS_MK ?= $(firstword $(wildcard /opt/mlp1-toolchain/umrk/mlp1-build-flags.mk $(WORKSPACE_ROOT)/mlp1-toolchain/flags/mlp1-build-flags.mk ../mlp1-toolchain/flags/mlp1-build-flags.mk))
 ifneq ($(MLP1_FLAGS_MK),)
 include $(MLP1_FLAGS_MK)
 else
+UMRK_MLP1_TARGET_SOC ?= rk3566
+UMRK_MLP1_TARGET_CPU ?= cortex-a55
 UMRK_MLP1_PROFILE_CXXFLAGS ?= -Os -mcpu=cortex-a55 -mtune=cortex-a55 -ffunction-sections -fdata-sections -DNDEBUG
 UMRK_MLP1_PROFILE_LDFLAGS ?= -Wl,--gc-sections
 endif
@@ -64,6 +66,7 @@ endif
 
 FONTS_NATIVE := {"$(CATASTROPHE_DIR)/res/font.ttf",8},{"SourceCodePro-Semibold.ttf",8},{"SourceCodePro-Regular.ttf",8}
 FONTS_MLP1 := {"$(MLP1_APPS_PATH)/$(PACKAGE_NAME)/res/font.ttf",8},{"SourceCodePro-Semibold.ttf",8},{"SourceCodePro-Regular.ttf",8}
+FONTS_RGDSPLUS := {"$(MLP1_REMOTE_SDCARD_PATH)/Apps/rgdsplus/$(PACKAGE_NAME)/res/font.ttf",8},{"SourceCodePro-Semibold.ttf",8},{"SourceCodePro-Regular.ttf",8}
 
 ifeq ($(PLATFORM),mlp1)
 PLATFORM_ID := mlp1
@@ -75,6 +78,16 @@ SCREEN_HEIGHT := 360
 PPU_X := 2
 PPU_Y := 2
 CXXFLAGS_COMMON += -DPLATFORM_MLP1 -DFONTS='$(FONTS_MLP1)'
+else ifeq ($(PLATFORM),rgdsplus)
+PLATFORM_ID := rgdsplus
+PATH_DEFAULT := $(MLP1_REMOTE_SDCARD_PATH)
+PATH_DEFAULT_RIGHT := $(MLP1_REMOTE_SDCARD_PATH)/.system/leaf/platforms/rgdsplus
+FILE_SYSTEM := /dev/mmcblk1p1
+SCREEN_WIDTH := 512
+SCREEN_HEIGHT := 384
+PPU_X := 2
+PPU_Y := 2
+CXXFLAGS_COMMON += -DPLATFORM_MLP1 -DFONTS='$(FONTS_RGDSPLUS)'
 else
 PLATFORM_ID := mac
 PATH_DEFAULT := $(SDCARD_PATH)
@@ -111,7 +124,7 @@ OBJS := \
 
 DEPFILES := $(patsubst %.o,$(OUTDIR)/%.d,$(OBJS))
 
-.PHONY: all native run-native i18n-pot i18n-check i18n-parser-test i18n-runtime-test i18n-build i18n-review package package-native package-build package-platform package-mlp1 mlp1 install-jawaka-app adb-stage-pak-mlp1 clean check-sdl
+.PHONY: all native run-native i18n-pot i18n-check i18n-parser-test i18n-runtime-test i18n-build i18n-review package package-native package-build package-platform package-mlp1 package-rgdsplus mlp1 rgdsplus install-jawaka-app adb-stage-pak-mlp1 clean check-sdl
 
 all: native
 
@@ -192,6 +205,7 @@ package-platform:
 	@test -n "$(PLATFORM)" || { echo "usage: make package-platform PLATFORM=<platform>" >&2; exit 1; }
 	@case "$(PLATFORM)" in \
 		mlp1) $(MAKE) package-mlp1 ;; \
+		rgdsplus) $(MAKE) package-rgdsplus ;; \
 		mac) $(MAKE) PLATFORM=mac package-native ;; \
 		*) echo "unsupported Thing-File package platform: $(PLATFORM)" >&2; exit 1 ;; \
 	esac
@@ -215,11 +229,13 @@ package-build: i18n-check i18n-build
 		printf '  "description": "Two-pane commander-style file manager, with browsing, text editing, image viewing, copy, move, rename, delete, symlinks, directory creation, and disk usage inspection."\n'; \
 		printf '}\n'; \
 	} > "$(PACKAGE_DIR)/pak.json"
-	@if [ "$(PLATFORM_ID)" = "mlp1" ]; then \
+	@if [ "$(PLATFORM_ID)" = "mlp1" ] || [ "$(PLATFORM_ID)" = "rgdsplus" ]; then \
+		target_soc="$(UMRK_MLP1_TARGET_SOC)"; \
+		if [ "$(PLATFORM_ID)" = "rgdsplus" ]; then target_soc="rk3568"; fi; \
 		{ \
 			printf '{\n'; \
-			printf '  "platform": "mlp1",\n'; \
-			printf '  "target_soc": "%s",\n' "$(UMRK_MLP1_TARGET_SOC)"; \
+			printf '  "platform": "%s",\n' "$(PLATFORM_ID)"; \
+			printf '  "target_soc": "%s",\n' "$$target_soc"; \
 			printf '  "target_cpu": "%s",\n' "$(UMRK_MLP1_TARGET_CPU)"; \
 			printf '  "build_profile": "%s",\n' "$(MLP1_BUILD_PROFILE)"; \
 			printf '  "cxxflags": "%s",\n' "$(CXXOPT)"; \
@@ -232,16 +248,20 @@ package-build: i18n-check i18n-build
 	@chmod 755 "$(PACKAGE_DIR)/launch.sh" "$(PACKAGE_DIR)/bin/$(APP_BIN_NAME)"
 	@find "$(PACKAGE_DIR)" -maxdepth 3 -type f -print | sort
 
-mlp1:
+mlp1 rgdsplus:
 	docker run --rm \
 		-e MLP1_BUILD_PROFILE="$(MLP1_BUILD_PROFILE)" \
-		-v "$(WORKSPACE_ROOT)":/workspace \
+		-v "$(CURDIR)":/workspace/Thing-File \
+		-v "$(abspath $(CATASTROPHE_DIR))":/workspace/Catastrophe:ro \
 		-w /workspace/Thing-File \
 		"$(MLP1_TOOLCHAIN_IMAGE)" \
-		make PLATFORM=mlp1 BUILD=build/mlp1 native
+		make PLATFORM=$@ BUILD=build/$@ CATASTROPHE_DIR=/workspace/Catastrophe native
 
 package-mlp1: mlp1
-	$(MAKE) PLATFORM=mlp1 BUILD=build/mlp1 package-build
+	$(MAKE) PLATFORM=mlp1 BUILD=build/mlp1 CATASTROPHE_DIR="$(CATASTROPHE_DIR)" package-build
+
+package-rgdsplus: rgdsplus
+	$(MAKE) PLATFORM=rgdsplus BUILD=build/rgdsplus CATASTROPHE_DIR="$(CATASTROPHE_DIR)" package-build
 
 install-jawaka-app: package-native
 	@mkdir -p "$(APPS_PATH)/$(PLATFORM_ID)"
