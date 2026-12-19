@@ -1,6 +1,7 @@
 #ifndef TEXT_VIEWER_H_
 #define TEXT_VIEWER_H_
 
+#include <cstdint>
 #include <string>
 
 #include "sdl_ptrs.h"

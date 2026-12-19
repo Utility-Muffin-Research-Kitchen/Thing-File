@@ -5,7 +5,7 @@ BUILD ?= build
 PLATFORM ?= mac
 WORKSPACE_ROOT ?= $(abspath ..)
 CATASTROPHE_DIR ?= $(WORKSPACE_ROOT)/Catastrophe
-MLP1_TOOLCHAIN_IMAGE ?= ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain:local
+MLP1_TOOLCHAIN_IMAGE ?= ghcr.io/utility-muffin-research-kitchen/xylem-toolchain:local
 MLP1_BUILD_PROFILE ?= size
 JAWAKA_SDCARD_ROOT ?= $(WORKSPACE_ROOT)/Jawaka/mock-sdcard
 SDCARD_PATH ?= $(JAWAKA_SDCARD_ROOT)
@@ -39,7 +39,7 @@ CXXFLAGS_PLATFORM ?=
 LDFLAGS_PLATFORM ?=
 
 ifneq ($(filter mlp1 rgdsplus,$(PLATFORM)),)
-MLP1_FLAGS_MK ?= $(firstword $(wildcard /opt/mlp1-toolchain/umrk/mlp1-build-flags.mk $(WORKSPACE_ROOT)/mlp1-toolchain/flags/mlp1-build-flags.mk ../mlp1-toolchain/flags/mlp1-build-flags.mk))
+MLP1_FLAGS_MK ?= $(firstword $(wildcard $(or $(TOOLCHAIN_DIR),/opt/xylem-toolchain)/umrk/mlp1-build-flags.mk $(WORKSPACE_ROOT)/xylem-toolchain/flags/umrk-build-flags.mk ../xylem-toolchain/flags/umrk-build-flags.mk))
 ifneq ($(MLP1_FLAGS_MK),)
 include $(MLP1_FLAGS_MK)
 else
