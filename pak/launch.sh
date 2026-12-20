@@ -3,14 +3,12 @@ set -eu
 
 APP_DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 BIN="$APP_DIR/bin/thing-file"
-MLP1_DEFAULT_SDCARD_PATH=/mnt/sdcard
 TG5040_DEFAULT_SDCARD_PATH=/mnt/SDCARD
 
 find_sdcard_root() {
     probe=$APP_DIR
     while [ "$probe" != "/" ] && [ -n "$probe" ]; do
         if [ -d "$probe/.system/leaf/platforms" ] ||
-           [ -f "$probe/.system/leaf/launcher/env.sh" ] ||
            { [ -d "$probe/Apps" ] && [ -d "$probe/.system" ]; }; then
             printf '%s\n' "$probe"
             return 0
@@ -25,8 +23,8 @@ find_sdcard_root() {
 }
 
 infer_platform() {
+    # /mnt/sdcard is the card on both xylem boards, so it doesn't say which
     case "$SDCARD_PATH" in
-        "$MLP1_DEFAULT_SDCARD_PATH") printf '%s\n' mlp1; return 0 ;;
         "$TG5040_DEFAULT_SDCARD_PATH") printf '%s\n' tg5040; return 0 ;;
     esac
 
@@ -61,12 +59,6 @@ if [ -n "${UMRK_ENV_FILE:-}" ] && [ -f "$UMRK_ENV_FILE" ]; then
     . "$UMRK_ENV_FILE"
 elif [ -f "$PLATFORM_ENV_FILE" ]; then
     . "$PLATFORM_ENV_FILE"
-elif [ -n "${SDCARD_PATH:-}" ] && [ -f "$SDCARD_PATH/.system/leaf/platforms/$PLATFORM/launcher/env.sh" ]; then
-    . "$SDCARD_PATH/.system/leaf/platforms/$PLATFORM/launcher/env.sh"
-elif [ -n "${SDCARD_PATH:-}" ] && [ -f "$SDCARD_PATH/.system/leaf/launcher/env.sh" ]; then
-    . "$SDCARD_PATH/.system/leaf/launcher/env.sh"
-elif [ -f "$PAK_SDCARD_ROOT/.system/leaf/launcher/env.sh" ]; then
-    . "$PAK_SDCARD_ROOT/.system/leaf/launcher/env.sh"
 fi
 
 SDCARD_PATH=${SDCARD_PATH:-${JAWAKA_SDCARD_ROOT:-$PAK_SDCARD_ROOT}}
@@ -83,22 +75,14 @@ DEFAULT_RIGHT=$UMRK_PLATFORM_PATH
 DEFAULT_FS=/
 case "${PLATFORM:-}" in
     mlp1|rgdsplus)
-        if [ -d /media ]; then
-            DEFAULT_RIGHT=/media
+        # The right pane opens on the second card, if there is one. The games
+        # partition isn't the card's first, so Disk info reads the partition
+        # that holds SDCARD_PATH.
+        if [ -n "${UMRK_SECONDARY_SDCARD_PATH:-}" ] && [ -d "$UMRK_SECONDARY_SDCARD_PATH" ]; then
+            DEFAULT_RIGHT=$UMRK_SECONDARY_SDCARD_PATH
         fi
-        DEFAULT_FS=/dev/mmcblk1p1
-        # xylem, Leaf's own OS, mounts the second card outside /media (/roms), and
-        # its games partition isn't the card's first partition: the right pane
-        # opens on the second card and Disk info reads the partition that holds
-        # SDCARD_PATH. Stock's second card is under /media, so stock keeps both.
-        case "${UMRK_SECONDARY_SDCARD_PATH:-}" in
-            ""|/media|/media/*) ;;
-            *)
-                [ ! -d "$UMRK_SECONDARY_SDCARD_PATH" ] || DEFAULT_RIGHT=$UMRK_SECONDARY_SDCARD_PATH
-                CARD_DEVICE=$(awk -v m="$SDCARD_PATH" '$2 == m { print $1; exit }' "${THING_FILE_MOUNTS:-/proc/mounts}" 2>/dev/null || true)
-                [ -z "$CARD_DEVICE" ] || DEFAULT_FS=$CARD_DEVICE
-                ;;
-        esac
+        CARD_DEVICE=$(awk -v m="$SDCARD_PATH" '$2 == m { print $1; exit }' "${THING_FILE_MOUNTS:-/proc/mounts}" 2>/dev/null || true)
+        [ -z "$CARD_DEVICE" ] || DEFAULT_FS=$CARD_DEVICE
         ;;
 esac
 

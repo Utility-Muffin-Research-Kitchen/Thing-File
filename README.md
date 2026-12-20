@@ -13,7 +13,7 @@ create directories, inspect disk usage, and execute files.
 - app identity renamed to `Thing-File`
 - binary renamed to `thing-file`
 - native macOS preview build
-- Miniloong Pocket 1 build through the UMRK xylem-toolchain image
+- Miniloong Pocket 1 and RG DS Plus builds through the UMRK xylem-toolchain image
 - local UMRK input adapter mirroring Catastrophe's virtual button model
 - Jawaka `Thing-File.pak` package generation and Leaf-owned staging to
   `Apps/<platform>/`
@@ -28,8 +28,8 @@ make package-mlp1
 make package-platform PLATFORM=mlp1
 ```
 
-`package-platform PLATFORM=mlp1` is the target Leaf dispatches when staging
-Thing-File to a device.
+`package-platform PLATFORM=mlp1` (or `rgdsplus`) is the target Leaf dispatches
+when staging Thing-File to a device.
 
 ## Run Desktop Preview
 
@@ -50,8 +50,8 @@ Desktop controls follow Catastrophe's development mapping:
 - `Enter`: open source path in destination panel
 - `Q`: quit from the main panel
 
-On MLP1, raw Loong Gamepad button indices are normalized before they reach the
-upstream Commander windows.
+On the handhelds, raw Leaf Gamepad button indices are normalized before they
+reach the upstream Commander windows.
 
 ## Jawaka Package
 
@@ -69,9 +69,8 @@ build/mlp1/package/Thing-File.pak/     # MLP1 package
 `launch.sh` writes a temporary config with the active left/right panel defaults:
 
 - left panel: `SDCARD_PATH`
-- right panel: `UMRK_PLATFORM_PATH` (or `SYSTEM_PATH`), except on MLP1 where it
-  defaults to `/media` when present so secondary SD mounts like
-  `/media/sdcard1` are immediately visible
+- right panel: the second SD card (`UMRK_SECONDARY_SDCARD_PATH`) on the
+  handhelds when there is one, otherwise `UMRK_PLATFORM_PATH` (or `SYSTEM_PATH`)
 
 It sources `$SDCARD_PATH/.system/leaf/platforms/$PLATFORM/launcher/env.sh`
 when present. Direct
