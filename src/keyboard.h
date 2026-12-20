@@ -1,6 +1,7 @@
 #ifndef _KEYBOARD_H_
 #define _KEYBOARD_H_
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <utility>

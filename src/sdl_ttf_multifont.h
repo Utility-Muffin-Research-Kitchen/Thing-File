@@ -1,6 +1,7 @@
 #ifndef _SDL_TTF_MULTIFONT_H_
 #define _SDL_TTF_MULTIFONT_H_
 
+#include <cstdint>
 #include <SDL.h>
 #include <SDL_ttf.h>
 

@@ -1,5 +1,6 @@
 #include "keyboard.h"
 
+#include <cstdint>
 #include <array>
 #include <cctype>
 #include <iostream>

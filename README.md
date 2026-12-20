@@ -13,7 +13,7 @@ create directories, inspect disk usage, and execute files.
 - app identity renamed to `Thing-File`
 - binary renamed to `thing-file`
 - native macOS preview build
-- Miniloong Pocket 1 build through the UMRK MLP1 toolchain image
+- Miniloong Pocket 1 build through the UMRK xylem-toolchain image
 - local UMRK input adapter mirroring Catastrophe's virtual button model
 - Jawaka `Thing-File.pak` package generation and Leaf-owned staging to
   `Apps/<platform>/`
