@@ -124,7 +124,7 @@ OBJS := \
 
 DEPFILES := $(patsubst %.o,$(OUTDIR)/%.d,$(OBJS))
 
-.PHONY: all native run-native i18n-pot i18n-check i18n-parser-test i18n-runtime-test i18n-build i18n-review package package-native package-build package-platform package-mlp1 package-rgdsplus mlp1 rgdsplus install-jawaka-app adb-stage-pak-mlp1 clean check-sdl
+.PHONY: all native run-native i18n-pot i18n-check i18n-parser-test i18n-runtime-test i18n-build i18n-review package package-native package-build package-platform package-mlp1 package-rgdsplus mlp1 rgdsplus install-jawaka-app clean check-sdl
 
 all: native
 
@@ -268,9 +268,6 @@ install-jawaka-app: package-native
 	@rm -rf "$(APPS_PATH)/$(PLATFORM_ID)/$(PACKAGE_NAME)"
 	@cp -R "$(PACKAGE_DIR)" "$(APPS_PATH)/$(PLATFORM_ID)/$(PACKAGE_NAME)"
 	@echo "Installed $(PACKAGE_NAME) to $(APPS_PATH)/$(PLATFORM_ID)"
-
-adb-stage-pak-mlp1: package-mlp1
-	scripts/adb-stage-pak.sh
 
 clean:
 	rm -rf "$(BUILD)"
