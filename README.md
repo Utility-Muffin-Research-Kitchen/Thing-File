@@ -77,15 +77,16 @@ when present. Direct
 launches can still override the panels with `UMRK_THING_FILE_LEFT` and
 `UMRK_THING_FILE_RIGHT`.
 
-Preferred MLP1 staging is from the sibling `Leaf` repo:
+To try a build on a unit, stage it over SSH from the sibling `Leaf` checkout:
 
 ```sh
-cd ../Leaf
-make stage-app APP=Thing-File DEVICE=mlp1
+make package-platform PLATFORM=mlp1
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Thing-File.pak"
 ```
 
-For targeted repo-local ADB debugging, `make adb-stage-pak-mlp1` still packages
-and pushes the pak through `scripts/adb-stage-pak.sh`.
+For an RG DS Plus, build with `PLATFORM=rgdsplus` and add
+`XYLEM_PLATFORM=rgdsplus`. Leaf's `--bundled` stages Thing-File with the other
+bundled apps.
 
 ## Upstream And License Notes
 
