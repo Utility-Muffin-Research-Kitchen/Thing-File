@@ -1,0 +1,181 @@
+# French translation
+# Contributed by RobinC (Jawaka#293), 2026-11-28.
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "%s not found"
+msgstr "%s introuvable"
+
+msgid "%zu items selected"
+msgstr "%zu éléments sélectionnés"
+
+msgid "%zu selected:"
+msgstr "%zu sélectionnés :"
+
+msgid "A-Input B-Cancel START-OK L/R⇧ Y← X␣"
+msgstr "A-Saisir B-Annuler START-OK L/R⇧ Y← X␣"
+
+msgid "A-Input Y-Cancel START-OK L/R⇧ B← X␣"
+msgstr "A-Saisir Y-Annuler START-OK L/R⇧ B← X␣"
+
+msgid "Abort"
+msgstr "Abandonner"
+
+msgid "Available: %s"
+msgstr "Disponible : %s"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Copying %s"
+msgstr "Copie de %s"
+
+msgid "Creating symlink %s"
+msgstr "Création du lien symbolique %s"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Disk info"
+msgstr "Infos disque"
+
+msgid "Disk information:"
+msgstr "Informations sur le disque :"
+
+msgid "Disk used"
+msgstr "Espace utilisé"
+
+msgid "Disk used:"
+msgstr "Espace utilisé :"
+
+msgid "Disk used: %s"
+msgstr "Espace utilisé : %s"
+
+msgid "Duplicate line"
+msgstr "Dupliquer la ligne"
+
+msgid "Edit line"
+msgstr "Modifier la ligne"
+
+msgid "Error copying %s"
+msgstr "Erreur lors de la copie de %s"
+
+msgid "Error creating %s"
+msgstr "Erreur lors de la création de %s"
+
+msgid "Error creating symlink %s"
+msgstr "Erreur lors de la création du lien symbolique %s"
+
+msgid "Error getting disk info"
+msgstr "Erreur lors de la récupération des infos disque"
+
+msgid "Error getting file size"
+msgstr "Erreur lors de la récupération de la taille du fichier"
+
+msgid "Error moving %s"
+msgstr "Erreur lors du déplacement de %s"
+
+msgid "Error removing %s"
+msgstr "Erreur lors de la suppression de %s"
+
+msgid "Error renaming %s to %s"
+msgstr "Erreur lors du renommage de %s en %s"
+
+msgid "Error:"
+msgstr "Erreur :"
+
+msgid "Exec error"
+msgstr "Erreur d'exécution"
+
+msgid "Execute"
+msgstr "Exécuter"
+
+msgid "File already exists:"
+msgstr "Le fichier existe déjà :"
+
+msgid "File too large (>16 MiB)"
+msgstr "Fichier trop volumineux (>16 Mio)"
+
+msgid "Insert line after"
+msgstr "Insérer une ligne après"
+
+msgid "Insert line before"
+msgstr "Insérer une ligne avant"
+
+msgid "Line %zu: %s"
+msgstr "Ligne %zu : %s"
+
+msgid "Move"
+msgstr "Déplacer"
+
+msgid "Moving %s"
+msgstr "Déplacement de %s"
+
+msgid "New directory"
+msgstr "Nouveau dossier"
+
+msgid "No"
+msgstr "Non"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Overwrite %s?"
+msgstr "Écraser %s ?"
+
+msgid "Please wait..."
+msgstr "Veuillez patienter..."
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "Remove line"
+msgstr "Supprimer la ligne"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Saved automatically"
+msgstr "Enregistré automatiquement"
+
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+msgid "Select none"
+msgstr "Tout désélectionner"
+
+msgid "Size:"
+msgstr "Taille :"
+
+msgid "Size: %s"
+msgstr "Taille : %s"
+
+msgid "Symlink"
+msgstr "Lien symbolique"
+
+msgid "System:"
+msgstr "Système :"
+
+msgid "Unable to open file"
+msgstr "Impossible d'ouvrir le fichier"
+
+msgid "Used: %s (%s)"
+msgstr "Utilisé : %s (%s)"
+
+msgid "View"
+msgstr "Afficher"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "Yes to all"
+msgstr "Oui pour tout"
+
+msgid "lstat failed"
+msgstr "Échec de lstat"
